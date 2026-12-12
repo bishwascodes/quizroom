@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+.vs/
+
+# Local SQLite database
+*.db
+*.db-shm
+*.db-wal

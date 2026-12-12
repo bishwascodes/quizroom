@@ -1,8 +1,8 @@
-import { mockLatePlayers } from '../data/rooms'
 import type { LeaderboardEntry, ResultOutcome, ServerEvent } from '../types/game'
 import type { PlayerQuestion } from '../types/question'
 import type { Player, Room } from '../types/room'
 import { calculatePoints } from '../utils/scoring'
+import { mockLatePlayers } from './latePlayers'
 import { mockQuestions, type MockQuestion } from './questions'
 
 /*

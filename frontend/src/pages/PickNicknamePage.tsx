@@ -1,18 +1,40 @@
 import { useParams } from 'react-router'
+import { isNotFound } from '../api/client'
+import { useRoom } from '../api/rooms'
 import NicknameForm from '../components/NicknameForm'
 import RoomCard from '../components/RoomCard'
 import RoomMessage from '../components/RoomMessage'
 import SimpleHeader from '../components/SimpleHeader'
-import { findRoom } from '../data/rooms'
-import type { Room } from '../types/room'
 
-function PageContent({ code, room }: { code: string; room: Room | undefined }) {
-  if (!room) {
+function PageContent({ code }: { code: string }) {
+  const { data: room, error, isPending, refetch } = useRoom(code)
+
+  if (isPending) {
+    return (
+      <p role="status" className="text-center text-sm text-muted">
+        Looking up room {code}…
+      </p>
+    )
+  }
+
+  if (isNotFound(error)) {
     return (
       <RoomMessage
         code={code}
         title="Room not found"
         message="Check the code with your host and try again."
+      />
+    )
+  }
+
+  if (!room) {
+    // Any other error: the backend is down or answered with a server error.
+    return (
+      <RoomMessage
+        code={code}
+        title="Couldn't reach the server"
+        message="We couldn't load this room. Check your connection and try again."
+        onRetry={() => refetch()}
       />
     )
   }
@@ -48,13 +70,12 @@ function PageContent({ code, room }: { code: string; room: Room | undefined }) {
 
 export default function PickNicknamePage() {
   const code = (useParams().code ?? '').toUpperCase()
-  const room = findRoom(code)
 
   return (
     <div className="flex min-h-svh flex-col">
       <SimpleHeader />
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-10 sm:px-6 md:py-16">
-        <PageContent code={code} room={room} />
+        <PageContent code={code} />
       </main>
     </div>
   )

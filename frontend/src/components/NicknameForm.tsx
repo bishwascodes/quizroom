@@ -1,5 +1,7 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { ApiError } from '../api/client'
+import { useJoinRoom } from '../api/rooms'
 import { usePlayerSession } from '../context/playerSession'
 import { MAX_NICKNAME_LENGTH, MIN_NICKNAME_LENGTH, nicknameIdeas } from '../data/nicknameContent'
 import type { PlayerColorId, Room } from '../types/room'
@@ -26,30 +28,52 @@ function getStatusMessage(status: NicknameStatus): { text: string; isError: bool
   }
 }
 
+function getJoinErrorMessage(error: Error): string {
+  // ApiError carries the server's reason, e.g. "That nickname is already taken in this room."
+  if (error instanceof ApiError && error.status < 500) return error.message
+  return "Couldn't reach the server. Try again."
+}
+
 export default function NicknameForm({ room }: NicknameFormProps) {
   const [nickname, setNickname] = useState('')
   const [colorId, setColorId] = useState<PlayerColorId>('purple')
   const { joinRoom } = usePlayerSession()
   const navigate = useNavigate()
+  const join = useJoinRoom(room.code)
 
+  // Quick check in the browser; the server checks again when you join.
   const takenNames = room.players.map((player) => player.nickname)
   const status = checkNickname(nickname, takenNames)
-  const message = getStatusMessage(status)
-  const canJoin = status.kind === 'available'
+  // A rejected join (e.g. someone took the name a moment ago) replaces the local message.
+  const message = join.error ? { text: getJoinErrorMessage(join.error), isError: true } : getStatusMessage(status)
+  const canJoin = status.kind === 'available' && !join.isPending
   const hasError = message?.isError ?? false
   const initial = nickname.trim().charAt(0).toUpperCase() || '?'
 
+  function changeNickname(value: string) {
+    setNickname(value.slice(0, MAX_NICKNAME_LENGTH))
+    join.reset() // clear the server's error once you edit the name
+  }
+
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    setNickname(event.target.value.slice(0, MAX_NICKNAME_LENGTH))
+    changeNickname(event.target.value)
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canJoin) return
 
-    // TODO: send { code, nickname, colorId } to the backend before entering the lobby.
-    joinRoom({ roomCode: room.code, nickname: nickname.trim(), colorId })
-    navigate(`/play/${room.code}`)
+    const name = nickname.trim()
+    join.mutate(
+      { nickname: name, colorId },
+      {
+        // Only enter the lobby once the server has added you.
+        onSuccess: (player) => {
+          joinRoom({ roomCode: room.code, nickname: player.nickname, colorId: player.colorId })
+          navigate(`/play/${room.code}`)
+        },
+      },
+    )
   }
 
   return (
@@ -108,7 +132,7 @@ export default function NicknameForm({ room }: NicknameFormProps) {
           <button
             key={idea}
             type="button"
-            onClick={() => setNickname(idea)}
+            onClick={() => changeNickname(idea)}
             className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm text-ink transition-colors hover:border-brand hover:text-brand"
           >
             {idea}
@@ -121,8 +145,14 @@ export default function NicknameForm({ room }: NicknameFormProps) {
         disabled={!canJoin}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-base font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand"
       >
-        Join lobby
-        <span aria-hidden="true">→</span>
+        {join.isPending ? (
+          'Joining…'
+        ) : (
+          <>
+            Join lobby
+            <span aria-hidden="true">→</span>
+          </>
+        )}
       </button>
     </form>
   )

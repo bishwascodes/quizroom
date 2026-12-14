@@ -1,20 +1,43 @@
+import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { useEffect, useReducer, useRef } from 'react'
-import { MockGameServer } from '../mock/MockGameServer'
-import type { GameState, ServerEvent } from '../types/game'
+import type { PlayerSession } from '../context/playerSession'
+import type { GamePhase, GameState, ServerEvent } from '../types/game'
 import type { Room } from '../types/room'
 
+type ConnectionAction =
+  | { type: 'connection'; connected: boolean }
+  | { type: 'stopped'; reason: Extract<GamePhase, { kind: 'stopped' }>['reason']; message: string }
+
 function createInitialState(room: Room): GameState {
-  return { phase: { kind: 'lobby' }, players: room.players, score: 0 }
+  // Reloaded mid-game: wait for the server to say which screen we're on.
+  const phase: GamePhase = room.status === 'lobby' ? { kind: 'lobby' } : { kind: 'connecting' }
+  return { phase, players: room.players, score: 0, connected: true }
 }
 
-/** Pure function: given the current state and a server event, return the new state. */
-function gameReducer(state: GameState, event: ServerEvent): GameState {
+function gameReducer(state: GameState, event: ServerEvent | ConnectionAction): GameState {
   const { phase } = state
 
   switch (event.type) {
+    case 'connection':
+      return { ...state, connected: event.connected }
+
+    case 'stopped':
+      // Final results stay up even if the connection drops.
+      if (phase.kind === 'game-over') return state
+      return { ...state, phase: { kind: 'stopped', reason: event.reason, message: event.message } }
+
+    case 'room-closed':
+      return {
+        ...state,
+        phase: { kind: 'stopped', reason: 'room-closed', message: 'The host closed this room before the game started.' },
+      }
+
     case 'player-joined':
       if (state.players.some((p) => p.id === event.player.id)) return state
       return { ...state, players: [...state.players, event.player] }
+
+    case 'player-left':
+      return { ...state, players: state.players.filter((p) => p.id !== event.playerId) }
 
     case 'get-ready':
       return {
@@ -62,32 +85,93 @@ function gameReducer(state: GameState, event: ServerEvent): GameState {
           isLastQuestion: event.isLastQuestion,
         },
       }
+
+    case 'scoreboard': {
+      const you = event.leaderboard.find((entry) => entry.isYou)
+      return {
+        ...state,
+        score: you?.score ?? state.score,
+        phase: {
+          kind: 'scoreboard',
+          questionNumber: event.questionNumber,
+          leaderboard: event.leaderboard,
+          isLastQuestion: event.isLastQuestion,
+        },
+      }
+    }
+
+    case 'game-over': {
+      const you = event.standings.find((entry) => entry.isYou)
+      return {
+        ...state,
+        score: you?.score ?? state.score,
+        phase: { kind: 'game-over', standings: event.standings, stats: event.stats },
+      }
+    }
   }
 }
 
-/**
- * Connects to the (mock) game server and turns its events into React state.
- * Swap MockGameServer for a SignalR connection later — the return value stays the same.
- */
-export function useGame(room: Room, nickname: string) {
+// SignalR wraps the server's reason as "...HubException: <reason>".
+function hubMessage(error: unknown): string {
+  const text = error instanceof Error ? error.message : ''
+  const marker = 'HubException: '
+  const at = text.indexOf(marker)
+  return at >= 0 ? text.slice(at + marker.length) : "Couldn't join the game."
+}
+
+export function useGame(room: Room, session: PlayerSession) {
   const [state, dispatch] = useReducer(gameReducer, room, createInitialState)
-  const serverRef = useRef<MockGameServer | null>(null)
+  const connectionRef = useRef<HubConnection | null>(null)
+  const yourName = session.nickname.toLowerCase()
 
   useEffect(() => {
-    const server = new MockGameServer(room, nickname)
-    serverRef.current = server
-    const unsubscribe = server.subscribe(dispatch)
-    server.connect()
+    const connection = new HubConnectionBuilder()
+      .withUrl('/hubs/game')
+      .withAutomaticReconnect() // retries after 0, 2, 10 and 30 seconds
+      // The screens show connection trouble; also hides StrictMode's dev-only noise.
+      .configureLogging(LogLevel.None)
+      .build()
+
+    // Ignore late events from a connection whose effect was already cleaned up.
+    let stopped = false
+    const send = (action: ServerEvent | ConnectionAction) => {
+      if (!stopped) dispatch(action)
+    }
+
+    const join = async () => {
+      try {
+        await connection.invoke('JoinGame', room.code, session.token)
+        send({ type: 'connection', connected: true })
+      } catch (error) {
+        send({ type: 'stopped', reason: 'unavailable', message: hubMessage(error) })
+      }
+    }
+
+    connection.on('ServerEvent', (event: ServerEvent) => {
+      // Your own arrival (e.g. from a second tab) isn't "another player".
+      if (event.type === 'player-joined' && event.player.nickname.toLowerCase() === yourName) return
+      send(event)
+    })
+    connection.onreconnecting(() => send({ type: 'connection', connected: false }))
+    connection.onreconnected(() => void join())
+    connection.onclose(() => send({ type: 'stopped', reason: 'offline', message: 'Lost the connection to the game.' }))
+
+    connection
+      .start()
+      .then(join)
+      .catch(() => send({ type: 'stopped', reason: 'offline', message: "Couldn't connect to the game." }))
+    connectionRef.current = connection
 
     return () => {
-      unsubscribe()
-      server.disconnect()
-      serverRef.current = null
+      stopped = true
+      connectionRef.current = null
+      void connection.stop()
     }
-  }, [room, nickname])
+  }, [room.code, session.token, yourName])
 
   function submitAnswer(index: number) {
-    serverRef.current?.submitAnswer(index)
+    // A late or refused answer just doesn't lock in.
+    connectionRef.current?.invoke('SubmitAnswer', index).catch(() => {})
   }
 
   return { ...state, submitAnswer }

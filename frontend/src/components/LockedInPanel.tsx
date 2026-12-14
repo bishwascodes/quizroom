@@ -4,7 +4,6 @@ import { LockIcon } from './icons'
 interface LockedInPanelProps {
   chosenText: string
   timeMs: number
-  /** Colour of the answer you picked */
   colorClass: string
 }
 

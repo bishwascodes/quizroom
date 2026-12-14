@@ -3,8 +3,7 @@ import type { Player } from './room'
 
 export interface MyAnswer {
   index: number
-  /** How long after the question appeared you answered (measured by the server) */
-  timeMs: number
+  timeMs: number // measured by the server
 }
 
 export interface LeaderboardEntry {
@@ -17,7 +16,6 @@ export interface LeaderboardEntry {
 
 export type ResultOutcome = 'correct' | 'incorrect' | 'no-answer'
 
-/** Your personal result for one question, sent by the server when the question ends. */
 export interface QuestionResult {
   outcome: ResultOutcome
   pointsEarned: number
@@ -26,18 +24,23 @@ export interface QuestionResult {
   responseTimeMs: number | null
   totalScore: number
   rank: number
-  /** Places moved since the last question: +1 = up one, -2 = down two, 0 = same/first question */
+  // +1 = up one place, -2 = down two, 0 = same or first question
   rankChange: number
   leaderboard: LeaderboardEntry[]
 }
 
-/**
- * Messages the server pushes to a player.
- * Today they come from MockGameServer; later the same shapes arrive over SignalR.
- * `startsAt` / `endsAt` are timestamps (ms) so every client counts down to the same moment.
- */
+export interface GameStats {
+  rank: number
+  playerCount: number
+  correctCount: number
+  questionCount: number
+  averageAnswerMs: number | null // null if you never answered
+}
+
+// startsAt/endsAt are timestamps (ms) so every client counts down to the same moment.
 export type ServerEvent =
   | { type: 'player-joined'; player: Player }
+  | { type: 'player-left'; playerId: number }
   | { type: 'get-ready'; questionNumber: number; seconds: number; startsAt: number }
   | {
       type: 'question-started'
@@ -56,9 +59,12 @@ export type ServerEvent =
       result: QuestionResult
       isLastQuestion: boolean
     }
+  | { type: 'scoreboard'; questionNumber: number; leaderboard: LeaderboardEntry[]; isLastQuestion: boolean }
+  | { type: 'room-closed' }
+  | { type: 'game-over'; standings: LeaderboardEntry[]; stats: GameStats }
 
-/** Which screen the player sees on /play/:code. */
 export type GamePhase =
+  | { kind: 'connecting' }
   | { kind: 'lobby' }
   | { kind: 'get-ready'; questionNumber: number; seconds: number; startsAt: number }
   | {
@@ -67,7 +73,6 @@ export type GamePhase =
       question: PlayerQuestion
       timeLimitSeconds: number
       endsAt: number
-      /** null until you answer; set = "Answer locked in" */
       myAnswer: MyAnswer | null
       answeredCount: number
       playerCount: number
@@ -79,14 +84,27 @@ export type GamePhase =
       result: QuestionResult
       isLastQuestion: boolean
     }
+  | {
+      kind: 'scoreboard'
+      questionNumber: number
+      leaderboard: LeaderboardEntry[]
+      isLastQuestion: boolean
+    }
+  | {
+      kind: 'game-over'
+      standings: LeaderboardEntry[]
+      stats: GameStats
+    }
+  | { kind: 'stopped'; reason: 'room-closed' | 'unavailable' | 'offline'; message: string }
 
+export type ScoreboardPhase = Extract<GamePhase, { kind: 'scoreboard' }>
 export type QuestionPhase = Extract<GamePhase, { kind: 'question' }>
 export type ResultPhase = Extract<GamePhase, { kind: 'result' }>
+export type GameOverPhase = Extract<GamePhase, { kind: 'game-over' }>
 
 export interface GameState {
   phase: GamePhase
-  /** Everyone in the game except you */
-  players: Player[]
-  /** Your total score */
+  players: Player[] // everyone except you
   score: number
+  connected: boolean
 }

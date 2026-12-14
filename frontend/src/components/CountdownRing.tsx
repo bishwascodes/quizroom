@@ -1,11 +1,8 @@
 interface CountdownRingProps {
   secondsLeft: number
   totalSeconds: number
-  /** lg = Get ready screen, sm = question timer */
   size?: 'lg' | 'sm'
-  /** Colour of the empty part of the ring */
   trackClassName?: string
-  /** Extra classes for the number, e.g. red in the last seconds */
   numberClassName?: string
 }
 
@@ -14,11 +11,7 @@ const sizes = {
   sm: { box: 'size-16 sm:size-20', number: 'text-2xl sm:text-3xl', stroke: 7 },
 }
 
-/**
- * Number inside a ring that empties over `totalSeconds`.
- * The ring uses one smooth CSS animation; with "reduce motion" turned on,
- * the animation is off and the ring steps down once per second instead.
- */
+// With "reduce motion" on, the ring steps down once a second instead of animating.
 export default function CountdownRing({
   secondsLeft,
   totalSeconds,
@@ -28,7 +21,7 @@ export default function CountdownRing({
 }: CountdownRingProps) {
   const { box, number, stroke } = sizes[size]
   const radius = 50 - stroke / 2 - 1
-  // pathLength="100" lets us treat the ring as 0–100 instead of real pixels.
+  // pathLength="100" lets the ring use 0-100 instead of real pixels.
   const steppedOffset = ((totalSeconds - secondsLeft) / totalSeconds) * 100
 
   return (

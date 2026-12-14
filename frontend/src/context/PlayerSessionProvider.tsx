@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { PlayerSessionContext, type PlayerSession } from './playerSession'
 
-// sessionStorage survives a page refresh but is cleared when the tab closes,
-// which fits a single game session.
+// sessionStorage: survives a refresh, gone when the tab closes. Fits one game.
 const STORAGE_KEY = 'quizroom.playerSession'
 
 function loadSession(): PlayerSession | null {
@@ -10,7 +9,12 @@ function loadSession(): PlayerSession | null {
     const raw = sessionStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     const data = JSON.parse(raw) as Partial<PlayerSession>
-    if (typeof data.roomCode === 'string' && typeof data.nickname === 'string' && typeof data.colorId === 'string') {
+    if (
+      typeof data.roomCode === 'string' &&
+      typeof data.nickname === 'string' &&
+      typeof data.colorId === 'string' &&
+      typeof data.token === 'string'
+    ) {
       return data as PlayerSession
     }
   } catch {

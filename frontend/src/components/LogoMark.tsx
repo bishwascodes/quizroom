@@ -1,6 +1,5 @@
 import { tileColors } from '../data/colors'
 
-/** The 4 coloured squares, without the "Quizroom" text. */
 export default function LogoMark() {
   return (
     <span className="grid grid-cols-2 gap-0.5" aria-hidden="true">

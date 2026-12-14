@@ -1,10 +1,10 @@
 import type { LeaderboardEntry } from '../types/game'
 import { ordinal } from '../utils/format'
 import { BoltIcon } from './icons'
+import StandingsList from './StandingsList'
 
 interface LeaderboardProps {
   entries: LeaderboardEntry[]
-  /** Line at the bottom, e.g. "Waiting for the host…" */
   footer: string
 }
 
@@ -23,26 +23,7 @@ export default function Leaderboard({ entries, footer }: LeaderboardProps) {
     <section className="flex flex-col rounded-3xl border border-white/10 bg-night-card p-5 sm:p-6">
       <h2 className="font-display text-2xl font-semibold text-white">Leaderboard</h2>
 
-      <ol className="mt-5 flex flex-col gap-2">
-        {entries.map((entry) => (
-          <li
-            key={entry.playerId}
-            aria-current={entry.isYou ? 'true' : undefined}
-            className={`flex items-center gap-4 rounded-xl px-4 py-2.5 text-white ${
-              entry.isYou ? 'bg-brand' : 'bg-night-chip'
-            }`}
-          >
-            <span className={`w-5 text-sm font-bold ${entry.isYou ? 'text-white' : 'text-violet-300'}`}>
-              {entry.rank}
-            </span>
-            <span className="min-w-0 flex-1 truncate font-semibold">
-              {entry.nickname}
-              {entry.isYou && ' (you)'}
-            </span>
-            <span className="font-semibold tabular-nums">{entry.score.toLocaleString()}</span>
-          </li>
-        ))}
-      </ol>
+      <StandingsList entries={entries} className="mt-5" />
 
       {you && ahead && (
         <p className="mt-3 flex items-center gap-3 rounded-xl bg-night-chip px-4 py-3 text-sm text-white">

@@ -1,13 +1,5 @@
 namespace Backend.Models;
 
-// What the API sends. Mirrors frontend/src/types/room.ts.
-// Enums are sent as kebab-case strings ("in-progress", "purple"), configured in Program.cs.
-
-/// <summary>
-/// Lobby: the host opened the room and players can join.
-/// InProgress: the host started the game; joining is closed.
-/// Finished: the game is over.
-/// </summary>
 public enum RoomStatus
 {
     Lobby,
@@ -25,6 +17,12 @@ public enum PlayerColorId
     Dark,
 }
 
+public enum QuizPacing
+{
+    Timed,
+    HostAdvances,
+}
+
 public record Player(int Id, string Nickname, PlayerColorId ColorId);
 
 public record Room(
@@ -34,6 +32,9 @@ public record Room(
     string HostName,
     int QuestionCount,
     int SecondsPerQuestion,
-    int MaxPoints, // most points a fast, correct answer can earn
+    int MaxPoints,
     RoomStatus Status,
-    IReadOnlyList<Player> Players);
+    int? CurrentQuestion, // 1-based while in progress, null otherwise
+    IReadOnlyList<Player> Players,
+    // Public: nicknames and scores only, what every player saw at game over.
+    IReadOnlyList<LeaderboardEntry>? FinalStandings = null);

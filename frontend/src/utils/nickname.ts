@@ -9,7 +9,6 @@ export type NicknameStatus =
 
 const ALLOWED_CHARS = /^[A-Za-z0-9 _-]+$/
 
-/** Check a nickname against the rules and the names already in the room. */
 export function checkNickname(nickname: string, takenNames: string[]): NicknameStatus {
   const name = nickname.trim()
 

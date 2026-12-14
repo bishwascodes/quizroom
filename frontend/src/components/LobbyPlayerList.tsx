@@ -2,9 +2,7 @@ import type { Player } from '../types/room'
 import PlayerAvatar from './PlayerAvatar'
 
 interface LobbyPlayerListProps {
-  /** You — always shown first and highlighted */
   you: Player
-  /** Everyone else in the lobby */
   others: Player[]
 }
 

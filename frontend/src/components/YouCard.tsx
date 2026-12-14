@@ -9,7 +9,6 @@ interface YouCardProps {
 export default function YouCard({ nickname, colorId }: YouCardProps) {
   return (
     <section className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-night-card px-6 py-12 text-center">
-      {/* Avatar inside a soft circle and a dashed ring */}
       <div className="flex size-44 items-center justify-center rounded-full border-2 border-dashed border-white/15">
         <div className="flex size-36 items-center justify-center rounded-full bg-white/5">
           <PlayerAvatar nickname={nickname} colorId={colorId} size="lg" />
@@ -17,10 +16,10 @@ export default function YouCard({ nickname, colorId }: YouCardProps) {
       </div>
 
       <h1 className="mt-8 font-display text-3xl font-bold break-all text-white sm:text-4xl">
-        You’re in, {nickname}!
+        You're in, {nickname}!
       </h1>
       <p className="mt-3 max-w-xs text-white/60">
-        See your name on the big screen? Sit tight — the host will start soon.
+        See your name on the big screen? Sit tight - the host will start soon.
       </p>
 
       <p

@@ -7,7 +7,6 @@ import './index.css'
 import App from './App.tsx'
 import PlayerSessionProvider from './context/PlayerSessionProvider.tsx'
 
-// One cache for the whole app. Data fetched from the backend (rooms, …) lives here.
 const queryClient = new QueryClient()
 
 createRoot(document.getElementById('root')!).render(
@@ -18,7 +17,7 @@ createRoot(document.getElementById('root')!).render(
           <App />
         </PlayerSessionProvider>
       </BrowserRouter>
-      {/* Floating cache inspector; only included in `npm run dev`, not in builds */}
+      {/* dev only, left out of production builds */}
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   </StrictMode>,

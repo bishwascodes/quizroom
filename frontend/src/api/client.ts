@@ -1,15 +1,12 @@
-/**
- * A request the backend answered with an error status (4xx / 5xx).
- * `message` is the server's explanation when it sent one, e.g.
- * "That nickname is already taken in this room."
- */
 export class ApiError extends Error {
   readonly status: number
+  readonly field: string | undefined
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, field?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.field = field
   }
 }
 
@@ -17,27 +14,29 @@ export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
 
-/** ASP.NET sends errors as "problem details": { title, status, detail? } */
+export function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401
+}
+
 interface ProblemDetails {
   title?: string
   detail?: string
+  // our own extension, not part of the standard
+  field?: string
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
+async function readError(response: Response): Promise<ApiError> {
   try {
     const problem = (await response.json()) as ProblemDetails
-    if (problem.detail || problem.title) return problem.detail ?? problem.title!
+    const message = problem.detail ?? problem.title
+    if (message) return new ApiError(response.status, message, problem.field)
   } catch {
     // No JSON body (e.g. a plain 404): fall through to the generic message.
   }
-  return `Request failed (${response.status})`
+  return new ApiError(response.status, `Request failed (${response.status})`)
 }
 
-/**
- * fetch() for our backend. Paths are relative ("/api/rooms/QZ4K7P"): in development
- * Vite forwards /api to the ASP.NET server (see `server.proxy` in vite.config.ts).
- * Throws ApiError for error statuses, and fetch's own TypeError if the server can't be reached.
- */
+// Relative paths: in dev, Vite proxies /api to the ASP.NET server.
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
@@ -45,7 +44,9 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   })
 
   if (!response.ok) {
-    throw new ApiError(response.status, await readErrorMessage(response))
+    throw await readError(response)
   }
+  // 204 No Content (e.g. logout) has no body to parse.
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

@@ -31,7 +31,7 @@ function detailText(result: QuestionResult, question: PlayerQuestion): string {
   const picked = result.chosenIndex !== null ? question.options[result.chosenIndex] : ''
   switch (result.outcome) {
     case 'correct':
-      return `${picked} · answered in ${formatSeconds(result.responseTimeMs ?? 0)}`
+      return `${picked} - answered in ${formatSeconds(result.responseTimeMs ?? 0)}`
     case 'incorrect':
       return `You picked ${picked}`
     case 'no-answer':
@@ -39,7 +39,6 @@ function detailText(result: QuestionResult, question: PlayerQuestion): string {
   }
 }
 
-/** The big green/red card: Correct! / Not quite / Time's up! */
 export default function ResultCard({ result, question }: ResultCardProps) {
   const { bgClass, title, icon } = variants[result.outcome]
 

@@ -2,7 +2,6 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import type { Player, PlayerColorId, Room } from '../types/room'
 import { apiFetch, isNotFound } from './client'
 
-/** Every query key for rooms lives here, so cache updates and reads always match. */
 export const roomKeys = {
   all: ['rooms'] as const,
   detail: (code: string) => [...roomKeys.all, code.toUpperCase()] as const,
@@ -21,7 +20,6 @@ export function roomQueryOptions(code: string) {
   })
 }
 
-/** GET /api/rooms/{code}. A 404 arrives as an error: check it with isNotFound(error). */
 export function useRoom(code: string) {
   return useQuery(roomQueryOptions(code))
 }
@@ -31,27 +29,40 @@ export interface JoinRoomRequest {
   colorId: PlayerColorId
 }
 
-/** POST /api/rooms/{code}/players: adds you to the room and returns your Player. */
+export interface JoinedPlayer extends Player {
+  token: string
+}
+
 export function useJoinRoom(code: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (request: JoinRoomRequest) =>
-      apiFetch<Player>(`${roomUrl(code)}/players`, {
+      apiFetch<JoinedPlayer>(`${roomUrl(code)}/players`, {
         method: 'POST',
         body: JSON.stringify(request),
       }),
 
     onSuccess: (player) => {
-      // Put yourself in the cached room right away, so the play page
-      // already sees you in the player list when it opens.
-      // (The key from queryOptions carries the Room type, so `room` is typed.)
+      // Add yourself to the cached room now so the play page opens with you listed.
+      const { id, nickname, colorId } = player // the token stays out of the shared cache
       queryClient.setQueryData(roomQueryOptions(code).queryKey, (room) =>
-        room ? { ...room, players: [...room.players, player] } : room,
+        room ? { ...room, players: [...room.players, { id, nickname, colorId }] } : room,
       )
     },
 
     // Whatever happened (e.g. someone grabbed the name first), reload the room.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: roomKeys.detail(code) }),
+  })
+}
+
+// Lobby only. Frees your nickname for someone else.
+export function useLeaveRoom(code: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (token: string) =>
+      apiFetch<void>(`${roomUrl(code)}/players/leave`, { method: 'POST', body: JSON.stringify({ token }) }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: roomKeys.detail(code) }),
   })
 }

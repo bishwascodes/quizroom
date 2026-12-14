@@ -1,8 +1,7 @@
-import { useState, type ChangeEvent, type SubmitEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { ROOM_CODE_LENGTH } from '../data/homeContent'
 
-/** Keep only letters/numbers, uppercase them and cap the length. */
 function cleanCode(value: string): string {
   return value
     .toUpperCase()
@@ -10,7 +9,6 @@ function cleanCode(value: string): string {
     .slice(0, ROOM_CODE_LENGTH)
 }
 
-/** If the page was opened with ?code=ABC123, prefill the input. */
 function getCodeFromUrl(): string {
   const code = new URLSearchParams(window.location.search).get('code')
   return code ? cleanCode(code) : ''
@@ -20,6 +18,13 @@ export default function QuizEntryBox() {
   const [roomCode, setRoomCode] = useState<string>(getCodeFromUrl)
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
+  const { hash } = useLocation()
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // "/#join" links land here ready to type; focus also scrolls the box into view.
+  useEffect(() => {
+    if (hash === '#join') inputRef.current?.focus()
+  }, [hash])
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     setRoomCode(cleanCode(event.target.value))
@@ -34,7 +39,7 @@ export default function QuizEntryBox() {
       return
     }
 
-    // The nickname page looks the room up and handles "not found" / "already started".
+    // The nickname page handles "not found" and "already started".
     navigate(`/join/${roomCode}`)
   }
 
@@ -52,6 +57,7 @@ export default function QuizEntryBox() {
       </label>
 
       <input
+        ref={inputRef}
         id="room-code"
         type="text"
         inputMode="text"
@@ -81,11 +87,10 @@ export default function QuizEntryBox() {
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-brand py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
       >
         Join game
-        <span aria-hidden="true">→</span>
       </button>
 
       <p className="mt-3 text-center text-xs text-muted">
-        Got a link instead? Just open it — the code is filled in for you.
+        Got a link instead? Just open it - the code is filled in for you.
       </p>
     </form>
   )

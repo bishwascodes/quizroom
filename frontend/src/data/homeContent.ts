@@ -1,14 +1,12 @@
 import type { AnswerTile, NavLink, Step } from '../types/home'
 import { answerShapes } from './answerShapes'
 
-// Hardcoded for now — later these links will become React Router routes.
-
 export const headerLinks: NavLink[] = [
   { label: 'How it works', href: '#how-it-works' },
   { label: 'Scoring', href: '#scoring' },
 ]
 
-export const adminLoginLink: NavLink = { label: 'Admin login', href: '#admin-login' }
+export const adminLoginLink: NavLink = { label: 'Admin login', href: '/admin/login' }
 
 // Same four shapes as the answer buttons, tilted a little for the hero.
 const heroRotations = ['-rotate-6', 'rotate-3', '-rotate-3', 'rotate-6']
@@ -32,13 +30,13 @@ export const steps: Step[] = [
   {
     number: 3,
     title: 'Answer fast',
-    description: 'Correct answers score points — the quicker you are, the more you earn.',
+    description: 'Correct answers score points - the quicker you are, the more you earn.',
   },
 ]
 
 export const footerLinks: NavLink[] = [
   { label: 'Join a game', href: '#join' },
-  { label: 'Host a quiz', href: '#admin-login' },
+  { label: 'Host a quiz', href: '/admin/login' },
   { label: 'How scoring works', href: '#scoring' },
   { label: 'Help', href: '#help' },
 ]

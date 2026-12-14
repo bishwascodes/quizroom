@@ -4,7 +4,6 @@ interface QuestionCardProps {
   text: string
   secondsLeft: number
   totalSeconds: number
-  /** After you answer, the card fades a little */
   locked: boolean
 }
 

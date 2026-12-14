@@ -19,8 +19,8 @@ export default function ResultScreen({ room, nickname, score, phase }: ResultScr
   const correctShape = answerShapes[result.correctIndex]
 
   const footer = phase.isLastQuestion
-    ? 'That was the last question! Final results are coming soon.'
-    : 'Waiting for the host to start the next question…'
+    ? 'That was the last question! Waiting for the host to show the final results...'
+    : 'Waiting for the host to start the next question...'
 
   return (
     <div className="flex min-h-svh flex-col bg-night text-white">

@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/**
- * Whole seconds left until `deadline` (a timestamp in ms), updated 4× a second.
- * Counting down to a timestamp (instead of "subtract 1 every second") keeps
- * every player's timer in sync, even if a tab was slow for a moment.
- */
+// Counts down to a timestamp, not by ticks, so a slow tab can't drift out of sync.
 export function useSecondsLeft(deadline: number, totalSeconds: number): number {
   const [secondsLeft, setSecondsLeft] = useState(totalSeconds)
 

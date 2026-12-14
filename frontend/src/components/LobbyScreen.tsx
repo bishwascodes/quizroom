@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useLeaveRoom } from '../api/rooms'
 import { usePlayerSession, type PlayerSession } from '../context/playerSession'
 import type { Player, Room } from '../types/room'
 import ConfirmDialog from './ConfirmDialog'
@@ -11,19 +12,20 @@ import YouCard from './YouCard'
 interface LobbyScreenProps {
   room: Room
   session: PlayerSession
-  /** Everyone else in the lobby (comes from the game server) */
   others: Player[]
 }
 
 export default function LobbyScreen({ room, session, others }: LobbyScreenProps) {
   const navigate = useNavigate()
   const { leaveRoom } = usePlayerSession()
+  const leave = useLeaveRoom(room.code)
   const [confirmingLeave, setConfirmingLeave] = useState(false)
 
   const you: Player = { id: 0, nickname: session.nickname, colorId: session.colorId }
 
   function handleLeave() {
-    // TODO: tell the backend this player left so the host's list updates.
+    // Fire and forget: if it fails you still leave, your spot just stays listed.
+    leave.mutate(session.token)
     navigate('/')
     leaveRoom()
   }

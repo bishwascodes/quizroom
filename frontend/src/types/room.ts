@@ -1,8 +1,5 @@
-/**
- * lobby       – admin opened the room, players are waiting; new players can join
- * in-progress – admin started the game; joining is closed
- * finished    – game is over
- */
+import type { LeaderboardEntry } from './game'
+
 export type RoomStatus = 'lobby' | 'in-progress' | 'finished'
 
 export type PlayerColorId = 'purple' | 'red' | 'blue' | 'amber' | 'green' | 'dark'
@@ -20,15 +17,16 @@ export interface Room {
   hostName: string
   questionCount: number
   secondsPerQuestion: number
-  /** Most points a fast, correct answer can earn */
   maxPoints: number
   status: RoomStatus
+  currentQuestion: number | null // 1-based, only while in progress
   players: Player[]
+  // only once finished, and null if no scores were saved
+  finalStandings: LeaderboardEntry[] | null
 }
 
 export interface PlayerColor {
   id: PlayerColorId
   label: string
-  /** Tailwind background class */
   bgClass: string
 }

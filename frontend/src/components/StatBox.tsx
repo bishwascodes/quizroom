@@ -1,10 +1,6 @@
 interface StatBoxProps {
   value: string | number
   label: string
-  /**
-   * compact – left-aligned, sits inside the dark room card
-   * tile    – centered, bordered card on its own (lobby)
-   */
   variant?: 'compact' | 'tile'
 }
 

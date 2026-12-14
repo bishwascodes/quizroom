@@ -1,11 +1,6 @@
 namespace Backend.Models;
 
-// Mirrors frontend/src/types/game.ts.
-//
-// Every event is pushed to players through the SignalR client method "ServerEvent".
-// Each record carries its own `type` string so the frontend's gameReducer can
-// switch on it exactly as it does with MockGameServer today.
-// Timestamps (startsAt / endsAt) are Unix milliseconds, like Date.now() in JS.
+// Timestamps (startsAt / endsAt) are Unix ms, like Date.now() in JS.
 
 public enum ResultOutcome
 {
@@ -16,7 +11,6 @@ public enum ResultOutcome
 
 public record LeaderboardEntry(int PlayerId, string Nickname, int Score, int Rank, bool IsYou);
 
-/// <summary>A player's personal result for one question, sent when the question ends.</summary>
 public record QuestionResult(
     ResultOutcome Outcome,
     int PointsEarned,
@@ -25,7 +19,7 @@ public record QuestionResult(
     int? ResponseTimeMs,
     int TotalScore,
     int Rank,
-    int RankChange, // places moved since the last question: +1 = up one, -2 = down two
+    int RankChange, // +1 = up one place, -2 = down two
 
     IReadOnlyList<LeaderboardEntry> Leaderboard);
 
@@ -37,6 +31,11 @@ public abstract record ServerEvent
 public record PlayerJoinedEvent(Player Player) : ServerEvent
 {
     public override string Type => "player-joined";
+}
+
+public record PlayerLeftEvent(int PlayerId) : ServerEvent
+{
+    public override string Type => "player-left";
 }
 
 public record GetReadyEvent(int QuestionNumber, int Seconds, long StartsAt) : ServerEvent
@@ -64,6 +63,13 @@ public record AnswerCountEvent(int Answered, int Total) : ServerEvent
     public override string Type => "answer-count";
 }
 
+public record GameStats(
+    int Rank,
+    int PlayerCount,
+    int CorrectCount,
+    int QuestionCount,
+    double? AverageAnswerMs); // null if the player never answered
+
 public record QuestionResultEvent(
     int QuestionNumber,
     PlayerQuestion Question,
@@ -71,4 +77,22 @@ public record QuestionResultEvent(
     bool IsLastQuestion) : ServerEvent
 {
     public override string Type => "question-result";
+}
+
+public record ScoreboardEvent(
+    int QuestionNumber,
+    IReadOnlyList<LeaderboardEntry> Leaderboard,
+    bool IsLastQuestion) : ServerEvent
+{
+    public override string Type => "scoreboard";
+}
+
+public record RoomClosedEvent : ServerEvent
+{
+    public override string Type => "room-closed";
+}
+
+public record GameOverEvent(IReadOnlyList<LeaderboardEntry> Standings, GameStats Stats) : ServerEvent
+{
+    public override string Type => "game-over";
 }

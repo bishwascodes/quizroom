@@ -12,11 +12,7 @@ public enum NicknameProblem
     Taken,
 }
 
-/// <summary>
-/// Same rules as checkNickname in frontend/src/utils/nickname.ts
-/// (limits from frontend/src/data/nicknameContent.ts). The browser checks
-/// for a quick answer; the server checks again because the browser can't be trusted.
-/// </summary>
+// The frontend checks the same rules, but the browser can't be trusted.
 public static partial class NicknameValidator
 {
     public const int MinLength = 2;

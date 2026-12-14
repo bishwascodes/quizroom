@@ -4,14 +4,9 @@ interface GameTopBarProps {
   questionCount: number
   nickname: string
   score: number
-  /**
-   * brand – on the purple Get ready screen (pills)
-   * dark  – on the dark question/result screens (plain text + progress bar)
-   */
   variant?: 'brand' | 'dark'
 }
 
-/** Top bar shown during the game (after the lobby). */
 export default function GameTopBar({
   title,
   questionNumber,
@@ -61,7 +56,7 @@ export default function GameTopBar({
           isDark ? 'bg-night-chip' : 'bg-ink/25'
         }`}
       >
-        {nickname} · {score.toLocaleString()} pts
+        {nickname} - {score.toLocaleString()} pts
       </span>
     </header>
   )

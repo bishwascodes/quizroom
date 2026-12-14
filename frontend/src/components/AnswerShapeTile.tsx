@@ -15,14 +15,11 @@ function ShapeIcon({ shape }: { shape: TileShape }) {
 
 interface AnswerShapeTileProps {
   shape: TileShape
-  /** Tailwind background class, e.g. tileColors.red */
   colorClass: string
-  /** Size, rounding, rotation etc. */
   className?: string
   iconClassName?: string
 }
 
-/** A coloured tile with a white ▲ ◆ ● ■ — the four answer colours. */
 export default function AnswerShapeTile({
   shape,
   colorClass,

@@ -2,11 +2,7 @@ import type { TileShape } from '../types/home'
 import AnswerShapeTile from './AnswerShapeTile'
 import { LockIcon } from './icons'
 
-/**
- * open   – you can still pick it
- * chosen – your locked-in answer
- * dimmed – one of the answers you didn't pick (or time ran out)
- */
+// dimmed = an answer you didn't pick, or time ran out.
 export type AnswerButtonState = 'open' | 'chosen' | 'dimmed'
 
 interface AnswerButtonProps {

@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Design tokens — used as Tailwind classes, e.g. bg-brand, text-ink, font-display */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -19,12 +18,16 @@
   --color-tile-amber: #c27c13;
   --color-tile-green: #1f8a59;
 
-  /* Dark game screens (lobby, questions) */
   --color-night: #14122b;
   --color-night-card: #1f1c3b;
   --color-night-chip: #2a2650;
 
-  /* Countdown ring empties (circle uses pathLength="100") */
+  /* light enough for dark text on top */
+  --color-podium-gold: #f2c14e;
+  --color-podium-silver: #d9d6ea;
+  --color-podium-bronze: #d99a6c;
+
+  /* 100 because the ring's circle uses pathLength="100" */
   --animate-ring-drain: ring-drain linear forwards;
   @keyframes ring-drain {
     from {
@@ -35,7 +38,6 @@
     }
   }
 
-  /* New lobby players pop in */
   --animate-pop-in: pop-in 300ms ease-out;
   @keyframes pop-in {
     from {

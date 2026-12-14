@@ -1,7 +1,6 @@
 import type { PlayerColor, PlayerColorId } from '../types/room'
 
-// Tailwind only generates classes it can see as full strings in the source,
-// so the class names are written out here instead of being built dynamically.
+// Full class names on purpose: Tailwind can't see classes built at runtime.
 
 export const tileColors = {
   red: 'bg-tile-red',

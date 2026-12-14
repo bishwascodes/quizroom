@@ -1,11 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { PlayerColorId } from '../types/room'
 
-/** Who "you" are after picking a nickname. Players don't log in, so this is all we know. */
 export interface PlayerSession {
   roomCode: string
   nickname: string
   colorId: PlayerColorId
+  // proves it's you when reconnecting; players have no login
+  token: string
 }
 
 export interface PlayerSessionContextValue {

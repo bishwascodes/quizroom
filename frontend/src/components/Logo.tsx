@@ -1,11 +1,17 @@
 import { Link } from 'react-router'
 import LogoMark from './LogoMark'
 
-export default function Logo() {
+interface LogoProps {
+  tone?: 'dark' | 'light'
+}
+
+export default function Logo({ tone = 'dark' }: LogoProps) {
   return (
     <Link to="/" className="flex items-center gap-2">
       <LogoMark />
-      <span className="font-display text-lg font-bold text-ink">Quizroom</span>
+      <span className={`font-display text-lg font-bold ${tone === 'light' ? 'text-white' : 'text-ink'}`}>
+        Quizroom
+      </span>
     </Link>
   )
 }

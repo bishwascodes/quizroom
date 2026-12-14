@@ -7,12 +7,12 @@ import { MAX_NICKNAME_LENGTH, MIN_NICKNAME_LENGTH, nicknameIdeas } from '../data
 import type { PlayerColorId, Room } from '../types/room'
 import { checkNickname, type NicknameStatus } from '../utils/nickname'
 import ColorPicker from './ColorPicker'
+import { CheckIcon } from './icons'
 
 interface NicknameFormProps {
   room: Room
 }
 
-/** Text + colour for the line under the input. null = show nothing. */
 function getStatusMessage(status: NicknameStatus): { text: string; isError: boolean } | null {
   switch (status.kind) {
     case 'empty':
@@ -24,12 +24,12 @@ function getStatusMessage(status: NicknameStatus): { text: string; isError: bool
     case 'taken':
       return { text: 'Already taken in this room', isError: true }
     case 'available':
-      return { text: '✓ Available', isError: false }
+      return { text: 'Available', isError: false }
   }
 }
 
 function getJoinErrorMessage(error: Error): string {
-  // ApiError carries the server's reason, e.g. "That nickname is already taken in this room."
+  // 4xx errors carry the server's reason, e.g. the nickname was just taken.
   if (error instanceof ApiError && error.status < 500) return error.message
   return "Couldn't reach the server. Try again."
 }
@@ -41,10 +41,10 @@ export default function NicknameForm({ room }: NicknameFormProps) {
   const navigate = useNavigate()
   const join = useJoinRoom(room.code)
 
-  // Quick check in the browser; the server checks again when you join.
+  // Quick local check; the server checks again on join.
   const takenNames = room.players.map((player) => player.nickname)
   const status = checkNickname(nickname, takenNames)
-  // A rejected join (e.g. someone took the name a moment ago) replaces the local message.
+  // A rejected join (name taken a moment ago) wins over the local message.
   const message = join.error ? { text: getJoinErrorMessage(join.error), isError: true } : getStatusMessage(status)
   const canJoin = status.kind === 'available' && !join.isPending
   const hasError = message?.isError ?? false
@@ -67,9 +67,8 @@ export default function NicknameForm({ room }: NicknameFormProps) {
     join.mutate(
       { nickname: name, colorId },
       {
-        // Only enter the lobby once the server has added you.
         onSuccess: (player) => {
-          joinRoom({ roomCode: room.code, nickname: player.nickname, colorId: player.colorId })
+          joinRoom({ roomCode: room.code, nickname: player.nickname, colorId: player.colorId, token: player.token })
           navigate(`/play/${room.code}`)
         },
       },
@@ -78,7 +77,6 @@ export default function NicknameForm({ room }: NicknameFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      {/* Step indicator: step 1 = room code, step 2 = nickname */}
       <div className="mb-6 flex gap-1.5" role="img" aria-label="Step 2 of 2">
         <span className="h-1 w-16 rounded-full bg-brand" />
         <span className="h-1 w-16 rounded-full bg-brand" />
@@ -116,6 +114,7 @@ export default function NicknameForm({ room }: NicknameFormProps) {
           aria-live="polite"
           className={`font-medium ${hasError ? 'text-tile-red' : 'text-tile-green'}`}
         >
+          {message && !message.isError && <CheckIcon className="mr-1 inline size-4" />}
           {message?.text}
         </p>
         <p className="text-muted">
@@ -145,14 +144,7 @@ export default function NicknameForm({ room }: NicknameFormProps) {
         disabled={!canJoin}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-3.5 text-base font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand"
       >
-        {join.isPending ? (
-          'Joining…'
-        ) : (
-          <>
-            Join lobby
-            <span aria-hidden="true">→</span>
-          </>
-        )}
+        {join.isPending ? 'Joining...' : 'Join lobby'}
       </button>
     </form>
   )

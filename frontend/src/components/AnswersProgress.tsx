@@ -3,7 +3,7 @@ interface AnswersProgressProps {
   total: number
 }
 
-/** Above this many players, one long bar reads better than lots of tiny segments. */
+// Past this many players one long bar reads better than tiny segments.
 const MAX_SEGMENTS = 16
 
 export default function AnswersProgress({ answered, total }: AnswersProgressProps) {

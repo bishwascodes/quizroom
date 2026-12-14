@@ -25,7 +25,6 @@ export default function QuestionScreen({ room, nickname, score, phase, onAnswer 
   const canAnswer = !locked && !timeUp
   const optionCount = question.options.length
 
-  // Keys 1–4 pick an answer.
   useEffect(() => {
     if (!canAnswer) return
 
@@ -88,13 +87,13 @@ export default function QuestionScreen({ room, nickname, score, phase, onAnswer 
             <p className="text-center text-sm text-white/50">
               {timeUp
                 ? "Time's up!"
-                : 'Click an answer or press 1–4 · Your choice locks in right away'}
+                : 'Click an answer or press 1-4 - Your choice locks in right away'}
             </p>
           )}
         </div>
 
         {locked && (
-          // On phones this panel goes first so you immediately see your answer is in.
+          // First on phones, so you see right away that your answer is in.
           <aside className="order-first flex flex-col gap-4 lg:order-none">
             <LockedInPanel
               chosenText={question.options[myAnswer.index]}

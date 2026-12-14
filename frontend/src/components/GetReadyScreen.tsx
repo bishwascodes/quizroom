@@ -10,7 +10,6 @@ interface GetReadyScreenProps {
   nickname: string
   score: number
   questionNumber: number
-  /** Timestamp when the question appears */
   startsAt: number
   totalSeconds: number
 }
@@ -54,7 +53,7 @@ export default function GetReadyScreen({
           Question {questionNumber} is coming
         </h1>
         <p className="mt-3 max-w-xl text-white/80">
-          {room.secondsPerQuestion} seconds to answer · up to {room.maxPoints.toLocaleString()} points ·
+          {room.secondsPerQuestion} seconds to answer - up to {room.maxPoints.toLocaleString()} points -
           faster correct answers earn more
         </p>
 
@@ -70,9 +69,9 @@ export default function GetReadyScreen({
           ))}
         </div>
 
-        {/* Keyboard tip only makes sense on devices with a keyboard */}
+        {/* Hidden on phones: no keyboard there */}
         <p className="mt-8 hidden items-center gap-1.5 text-sm text-white/80 sm:flex">
-          Tip: press <Key>1</Key> – <Key>4</Key> on your keyboard to answer
+          Tip: press <Key>1</Key> - <Key>4</Key> on your keyboard to answer
         </p>
       </main>
     </div>

@@ -4,7 +4,6 @@ import type { PlayerColorId } from '../types/room'
 interface ColorPickerProps {
   selected: PlayerColorId
   onSelect: (id: PlayerColorId) => void
-  /** Letter shown on the selected swatch (first letter of the nickname) */
   initial: string
 }
 

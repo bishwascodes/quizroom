@@ -13,8 +13,6 @@ export type TileShape = 'triangle' | 'diamond' | 'circle' | 'square'
 
 export interface AnswerTile {
   shape: TileShape
-  /** Tailwind background class for the tile */
   colorClass: string
-  /** Slight rotation so the tiles look playful */
   rotateClass: string
 }

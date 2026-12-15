@@ -19,5 +19,6 @@ export default defineConfig({
       // SignalR needs ws for the WebSocket upgrade.
       '/hubs': { target: 'http://localhost:5188', ws: true },
     },
+    allowedHosts: ['chooser-startle-underpass.ngrok-free.dev'],
   },
 })
